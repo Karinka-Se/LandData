@@ -18,10 +18,12 @@
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- Левая часть: поиск и список регионов -->
+        <!-- поиск и список регионов -->
         <DockPanel Grid.Column="0" Margin="0,0,10,0">
             <TextBox DockPanel.Dock="Top" Margin="0,0,0,8" Padding="4"
                      Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" Padding="4"
+                     Text="{Binding Regions.Count, StringFormat=Найдено: {0}}"/>
             <ListBox ItemsSource="{Binding Regions}"
                      SelectedItem="{Binding SelectedRegion}">
                 <ListBox.ItemTemplate>
@@ -35,13 +37,20 @@
             </ListBox>
         </DockPanel>
 
-        <!-- Правая часть: карточка региона -->
+        <!-- инф. о регионах -->
         <DockPanel Grid.Column="1">
             <TextBlock DockPanel.Dock="Top" FontSize="20" FontWeight="Bold"
                        Margin="0,0,0,8" Text="{Binding SelectedRegion.Name}"/>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                <Button Content="Изменить" Command="{Binding EditRuleCommand}" Padding="16,4"/>
+            </StackPanel>
             <DataGrid ItemsSource="{Binding SelectedRegion.Rules}"
-                      AutoGenerateColumns="False" IsReadOnly="True"
-                      CanUserAddRows="False" HeadersVisibility="Column">
+                    SelectedItem="{Binding SelectedRule}"
+                    AutoGenerateColumns="False" IsReadOnly="True"
+                    CanUserAddRows="False" HeadersVisibility="Column">
+                <DataGrid.InputBindings>
+                    <MouseBinding Gesture="LeftDoubleClick" Command="{Binding EditRuleCommand}"/>
+                </DataGrid.InputBindings>
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Вид" Width="200"
                         Binding="{Binding CategoryName}"
