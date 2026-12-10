@@ -41,9 +41,32 @@
         <DockPanel Grid.Column="1">
             <TextBlock DockPanel.Dock="Top" FontSize="20" FontWeight="Bold"
                        Margin="0,0,0,8" Text="{Binding SelectedRegion.Name}"/>
-            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
-                <Button Content="Изменить" Command="{Binding EditRuleCommand}" Padding="16,4"/>
+
+            <StackPanel DockPanel.Dock="Bottom"
+            Orientation="Horizontal"
+            Margin="0,8,0,0">
+
+                <Button Content="Изменить"
+            Command="{Binding EditRuleCommand}"
+            Padding="12,6"
+            Margin="0,0,6,0"/>
+
+                <Button Content="Экспорт найденных"
+            Command="{Binding ExportFilteredCommand}"
+            Padding="12,6"
+            Margin="0,0,6,0"/>
+
+                <Button Content="Экспорт всех"
+            Command="{Binding ExportAllCommand}"
+            Padding="12,6"
+            Margin="0,0,6,0"/>
+
+                <Button Content="Журнал изменений"
+            Command="{Binding ShowHistoryCommand}"
+            Padding="12,6"/>
+
             </StackPanel>
+
             <DataGrid ItemsSource="{Binding SelectedRegion.Rules}"
                     SelectedItem="{Binding SelectedRule}"
                     AutoGenerateColumns="False" IsReadOnly="True"

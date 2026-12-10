@@ -14,6 +14,12 @@ namespace LandData.ViewModels
         private string _searchText = "";
         private Region? _selectedRegion;
 
+        private readonly ExcelExportService _exportService = new();
+
+        public ICommand ExportAllCommand { get; }
+        public ICommand ExportFilteredCommand { get; }
+        public ICommand ShowHistoryCommand { get; }
+
         // Список, который показывает окно (после фильтра по поиску)
         public ObservableCollection<Region> Regions { get; } = new();
 
@@ -22,6 +28,10 @@ namespace LandData.ViewModels
             _allRegions = _service.GetAll();
             ApplyFilter();
             EditRuleCommand = new RelayCommand(_ => EditRule(), _ => SelectedRule != null);
+
+            ExportAllCommand = new RelayCommand(_ => ExportAll());
+            ExportFilteredCommand = new RelayCommand(_ => ExportFiltered());
+            ShowHistoryCommand = new RelayCommand(_ => ShowHistory());
         }
 
         public string SearchText
@@ -75,5 +85,61 @@ namespace LandData.ViewModels
             ApplyFilter();
             SelectedRegion = Regions.FirstOrDefault(r => r.Id == regionId);
         }
+
+
+        private void ExportAll()
+        {
+            ExportRegions(_allRegions);
+        }
+
+        private void ExportFiltered()
+        {
+            ExportRegions(Regions);
+        }
+
+        private void ExportRegions(IEnumerable<Region> regions)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog
+            {
+                Title = "Экспорт данных в Excel",
+                Filter = "Файлы Excel (*.xlsx)|*.xlsx",
+                FileName = "Данные_регионов.xlsx",
+                DefaultExt = ".xlsx",
+                AddExtension = true
+            };
+
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                _exportService.Export(regions, dialog.FileName);
+
+                MessageBox.Show(
+                    "Экспорт успешно завершён!",
+                    "Экспорт Excel",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Ошибка экспорта: " + ex.Message,
+                    "Ошибка",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
+            }
+        }
+
+        private void ShowHistory()
+        {
+            var window = new Views.HistoryWindow
+            {
+                Owner = Application.Current.MainWindow
+            };
+
+            window.ShowDialog();
+        }
+
     }
 }
