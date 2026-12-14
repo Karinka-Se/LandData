@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.37614.0 d17.14
+VisualStudioVersion = 17.14.37614.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LandData", "LandData.csproj", "{94CC51E9-BE74-4524-B6E0-FF9F072633D0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LandData.Test", "..\LandData.Test\LandData.Test.csproj", "{A2F0C378-2390-4713-9CCC-190482A89748}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{94CC51E9-BE74-4524-B6E0-FF9F072633D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{94CC51E9-BE74-4524-B6E0-FF9F072633D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{94CC51E9-BE74-4524-B6E0-FF9F072633D0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A2F0C378-2390-4713-9CCC-190482A89748}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2F0C378-2390-4713-9CCC-190482A89748}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2F0C378-2390-4713-9CCC-190482A89748}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2F0C378-2390-4713-9CCC-190482A89748}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
