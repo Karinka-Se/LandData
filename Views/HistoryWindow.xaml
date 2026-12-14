@@ -4,7 +4,8 @@
         Title="Журнал изменений"
         Height="550" Width="1100"
         MinHeight="400" MinWidth="750"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BackgroundBrush1}">
 
     <Grid Margin="12">
         <Grid.RowDefinitions>
