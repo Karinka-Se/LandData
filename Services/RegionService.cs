@@ -1,141 +1,155 @@
 ﻿using LandData.Data;
 using LandData.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using System.Globalization;
 
 namespace LandData.Services
 {
-        public class RegionService
+    public class RegionService
+    {
+
+        // Инициализация схемы
+        public static void InitializeDatabase()
         {
-            private const string CreateHistoryTableSql = @"
-            CREATE TABLE IF NOT EXISTS ChangeLogs (
-                Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-                RuleId INTEGER NOT NULL,
-                RegionCode TEXT NOT NULL,
-                RegionName TEXT NOT NULL,
-                CategoryName TEXT NOT NULL,
-                FieldName TEXT NOT NULL,
-                OldValue TEXT NULL,
-                NewValue TEXT NULL,
-                ChangedAt TEXT NOT NULL
-            );";
+            using var db = new AppDbContext();
+            db.Database.Migrate(); // применяет миграции EF Core
+        }
 
-            private static void EnsureHistoryTable(AppDbContext db)
+
+        public List<Region> GetAll()
+        {
+            using var db = new AppDbContext();
+
+            return db.Regions
+                .AsNoTracking()
+                .Include(r => r.Rules)
+                    .ThenInclude(rule => rule.Links)
+                .OrderBy(r => r.Code)
+                .ToList();
+        }
+
+        // Обновление правила с журналированием
+        public void UpdateRule(
+            int ruleId,
+            string? valueText,
+            decimal? valueNumber,
+            DateTime? editionDate,
+            string? comment,
+            string? note)
+        {
+            using var db = new AppDbContext();
+            using var transaction = db.Database.BeginTransaction();
+
+            try
             {
-                db.Database.ExecuteSqlRaw(CreateHistoryTableSql);
-            }
+                var rule = db.RegionRules
+                    .Include(r => r.Region)
+                    .FirstOrDefault(r => r.Id == ruleId)
+                    ?? throw new InvalidOperationException(
+                        "Правило не найдено в базе.");
 
-            public List<Region> GetAll()
-            {
-                using var db = new AppDbContext();
+                var now = DateTime.Now;
+                var changes = new List<ChangeLog>();
 
-                return db.Regions
-                    .Include(r => r.Rules)
-                        .ThenInclude(rule => rule.Links)
-                    .OrderBy(r => r.Code)
-                    .ToList();
-            }
-
-            public void UpdateRule(//ВСЕ поля правила
-                int ruleId,
-                string? valueText,
-                decimal? valueNumber,
-                DateTime? editionDate,
-                string? comment,
-                string? note)
-            {
-                using var db = new AppDbContext();
-
-                EnsureHistoryTable(db);
-
-                using var transaction = db.Database.BeginTransaction();
-
-                try
+                void AddChange(string field, string? oldValue, string? newValue)
                 {
-                    var rule = db.RegionRules
-                        .Include(r => r.Region)
-                        .FirstOrDefault(r => r.Id == ruleId)
-                        ?? throw new InvalidOperationException(
-                            "Правило не найдено в базе.");
+                    if (oldValue == newValue)
+                        return;
 
-                    var now = DateTime.Now;
-                    var changes = new List<ChangeLog>();
-
-                    void AddChange(//записывает изменения, только если что-то реально поменялось
-                        string field,
-                        string? oldValue,
-                        string? newValue)
+                    changes.Add(new ChangeLog
                     {
-                        if (oldValue == newValue)
-                            return;
-
-                        changes.Add(new ChangeLog
-                        {
-                            RuleId = rule.Id,
-                            RegionCode = rule.Region.Code,
-                            RegionName = rule.Region.Name,
-                            CategoryName = rule.CategoryName,
-                            FieldName = field,
-                            OldValue = oldValue,
-                            NewValue = newValue,
-                            ChangedAt = now
-                        });
-                    }
-                    //сравнение полей
-                    AddChange("Значение", rule.ValueText, valueText);
-
-                    AddChange(
-                        "Числовое значение",
-                        rule.ValueNumber?.ToString(
-                            CultureInfo.InvariantCulture),
-                        valueNumber?.ToString(
-                            CultureInfo.InvariantCulture));
-
-                    AddChange(
-                        "Дата редакции",
-                        rule.EditionDate?.ToString("dd.MM.yyyy"),
-                        editionDate?.ToString("dd.MM.yyyy"));
-
-                    AddChange("Комментарий", rule.Comment, comment);
-                    AddChange("Примечание", rule.Note, note);
-
-                    //Применение изменений
-
-                    if (changes.Count > 0)
-                    {
-                        rule.ValueText = valueText;
-                        rule.ValueNumber = valueNumber;
-                        rule.EditionDate = editionDate;
-                        rule.Comment = comment;
-                        rule.Note = note;
-                        rule.UpdatedAt = now;
-
-                        db.ChangeLogs.AddRange(changes);
-
-                        db.SaveChanges();
-                    }
-
-                    transaction.Commit();
+                        RuleId = rule.Id,
+                        RegionCode = rule.Region.Code,
+                        RegionName = rule.Region.Name,
+                        CategoryName = rule.CategoryName,
+                        FieldName = field,
+                        OldValue = oldValue,
+                        NewValue = newValue,
+                        ChangedAt = now
+                    });
                 }
-                catch
+
+                AddChange("Значение", rule.ValueText, valueText);
+
+                AddChange(
+                    "Числовое значение",
+                    rule.ValueNumber?.ToString(CultureInfo.InvariantCulture),
+                    valueNumber?.ToString(CultureInfo.InvariantCulture));
+
+                AddChange(
+                    "Дата редакции",
+                    rule.EditionDate?.ToString("dd.MM.yyyy"),
+                    editionDate?.ToString("dd.MM.yyyy"));
+
+                AddChange("Комментарий", rule.Comment, comment);
+                AddChange("Примечание", rule.Note, note);
+
+                if (changes.Count > 0)
                 {
-                    transaction.Rollback();
-                    throw;
+                    rule.ValueText = valueText;
+                    rule.ValueNumber = valueNumber;
+                    rule.EditionDate = editionDate;
+                    rule.Comment = comment;
+                    rule.Note = note;
+                    rule.UpdatedAt = now;
+
+                    db.ChangeLogs.AddRange(changes);
+                    db.SaveChanges();
                 }
+
+                transaction.Commit();
             }
-
-            public List<ChangeLog> GetHistory()
+            catch
             {
-                using var db = new AppDbContext();
-
-                EnsureHistoryTable(db);
-
-                return db.ChangeLogs
-                    .AsNoTracking()
-                    .OrderByDescending(x => x.ChangedAt)
-                    .ToList();
+                transaction.Rollback();
+                throw;
             }
         }
-    }
 
+        // История с фильтрацией
+        public List<ChangeLog> GetHistory(
+            int? ruleId = null,
+            string? regionCode = null,
+            int skip = 0,
+            int take = 100)
+        {
+            if (skip < 0)
+                throw new ArgumentOutOfRangeException(nameof(skip));
+            if (take <= 0)
+                throw new ArgumentOutOfRangeException(nameof(take));
+
+            using var db = new AppDbContext();
+
+            var query = db.ChangeLogs.AsNoTracking();
+
+            if (ruleId.HasValue)
+                query = query.Where(x => x.RuleId == ruleId.Value);
+
+            if (!string.IsNullOrWhiteSpace(regionCode))
+                query = query.Where(x => x.RegionCode == regionCode);
+
+            return query
+                .OrderByDescending(x => x.ChangedAt)
+                .ThenByDescending(x => x.Id) // стабильная сортировка при равных датах
+                .Skip(skip)
+                .Take(take)
+                .ToList();
+        }
+
+        // Общее количество записей журнала 
+        public int GetHistoryCount(int? ruleId = null, string? regionCode = null)
+        {
+            using var db = new AppDbContext();
+
+            var query = db.ChangeLogs.AsNoTracking();
+
+            if (ruleId.HasValue)
+                query = query.Where(x => x.RuleId == ruleId.Value);
+
+            if (!string.IsNullOrWhiteSpace(regionCode))
+                query = query.Where(x => x.RegionCode == regionCode);
+
+            return query.Count();
+        }
+    }
+}
