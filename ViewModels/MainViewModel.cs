@@ -14,6 +14,10 @@ namespace LandData.ViewModels
         private string _searchText = "";
         private Region? _selectedRegion;
 
+
+        public CalculationViewModel Calculation { get; }
+
+
         private readonly ExcelExportService _exportService = new();
 
         public ICommand ExportAllCommand { get; }
@@ -27,6 +31,9 @@ namespace LandData.ViewModels
         {
             _allRegions = _service.GetAll();
             ApplyFilter();
+
+            Calculation = new CalculationViewModel();
+
             EditRuleCommand = new RelayCommand(_ => EditRule(), _ => SelectedRule != null);
 
             ExportAllCommand = new RelayCommand(_ => ExportAll());
@@ -40,11 +47,19 @@ namespace LandData.ViewModels
             set { if (SetProperty(ref _searchText, value)) ApplyFilter(); }
         }
 
+
         public Region? SelectedRegion
         {
             get => _selectedRegion;
-            set => SetProperty(ref _selectedRegion, value);
+            set
+            {
+                if (SetProperty(ref _selectedRegion, value))
+                {
+                    Calculation.SelectedRegion = value;
+                }
+            }
         }
+
 
         private void ApplyFilter()
         {
