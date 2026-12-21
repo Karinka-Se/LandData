@@ -47,8 +47,18 @@ namespace LandData.Data
         public DbSet<DocumentLink> DocumentLinks => Set<DocumentLink>();
         public DbSet<ChangeLog> ChangeLogs => Set<ChangeLog>();
 
+        public static string? TestDatabasePath { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
+            if (options.IsConfigured)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(TestDatabasePath))
+            {
+                options.UseSqlite($"Data Source={TestDatabasePath}");
+                return;
+            }
             string folder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "LandData");
