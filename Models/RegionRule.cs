@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LandData.Models
 {
-    public class RegionRule
+    public class RegionRule//правила регионов
     {
         public int Id { get; set; }
         public int RegionId { get; set; }

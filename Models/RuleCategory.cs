@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LandData.Models
 {
-    public enum RuleCategory
+    public enum RuleCategory//категории правил
     {
         Buyout3918,          // выкуп по ст. 39.18, сразу в собственность
         Buyout3920House,     // выкуп по ст. 39.20 для собственника жилого дома

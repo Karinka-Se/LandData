@@ -13,8 +13,6 @@ namespace LandData.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder options)
         {
-            // База лежит в папке пользователя, а не рядом с программой:
-            // так она не попадёт в Git и не потеряется при пересборке.
             string folder = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "LandData");
@@ -30,7 +28,7 @@ namespace LandData.Data
                 .HasIndex(r => r.Code)
                 .IsUnique();
 
-            // Категорию храним словом ("Moratorium"), а не числом 5 — так база читаема
+            // Категория - "Moratorium" для понятноси
             modelBuilder.Entity<RegionRule>()
                 .Property(r => r.Category)
                 .HasConversion<string>();

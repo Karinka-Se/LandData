@@ -37,7 +37,7 @@ namespace LandData.Services
                     .ToList();
             }
 
-            public void UpdateRule(
+            public void UpdateRule(//ВСЕ поля правила
                 int ruleId,
                 string? valueText,
                 decimal? valueNumber,
@@ -62,7 +62,7 @@ namespace LandData.Services
                     var now = DateTime.Now;
                     var changes = new List<ChangeLog>();
 
-                    void AddChange(
+                    void AddChange(//записывает изменения, только если что-то реально поменялось
                         string field,
                         string? oldValue,
                         string? newValue)
@@ -82,7 +82,7 @@ namespace LandData.Services
                             ChangedAt = now
                         });
                     }
-
+                    //сравнение полей
                     AddChange("Значение", rule.ValueText, valueText);
 
                     AddChange(
@@ -99,6 +99,8 @@ namespace LandData.Services
 
                     AddChange("Комментарий", rule.Comment, comment);
                     AddChange("Примечание", rule.Note, note);
+
+                    //Применение изменений
 
                     if (changes.Count > 0)
                     {
