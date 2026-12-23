@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace LandData.Models
 {
-    public class DocumentLink//Ссылкана документ, привязанная к правилу
+    public class DocumentLink//Ссылка на документ, привязанная к правилу
     {
         public int Id { get; set; }
         public int RuleId { get; set; }
